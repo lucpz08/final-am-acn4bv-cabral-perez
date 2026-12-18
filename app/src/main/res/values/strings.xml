@@ -54,6 +54,7 @@
     <string name="espacio_publicitario">Espacio publicitario</string>
     <string name="sin_publicaciones">No hay publicaciones</string>
     <string name="sin_publicaciones_detalle">Probá cambiar los filtros o volvé más tarde.</string>
+    <string name="error_cargar_publicaciones">No se pudieron cargar las publicaciones. Revisá tu conexión</string>
     <string name="filtrar_y_ordenar">Filtrar y ordenar</string>
     <string name="ordenar_por">Ordenar por</string>
     <string name="orden_recientes">Recientes</string>

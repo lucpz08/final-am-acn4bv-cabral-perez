@@ -3,6 +3,7 @@ package com.example.tcg;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -33,7 +34,11 @@ public class ExplorarActivity extends AppCompatActivity {
 
     private enum Orden { RECIENTES, PRECIO_MENOR, PRECIO_MAYOR }
 
-    private final List<Publicacion> publicaciones = Publicacion.ejemplos();
+    private static final String TAG = "ExplorarActivity";
+
+    /** Se llena con lo que llega de Firestore; los filtros trabajan sobre esta lista en memoria. */
+    private final List<Publicacion> publicaciones = new ArrayList<>();
+    private boolean cargando = false;
 
     private String textoBusqueda = "";
     /** null = "Todas". */
@@ -83,7 +88,38 @@ public class ExplorarActivity extends AppCompatActivity {
         });
 
         configurarChips();
+        cargarPublicaciones();
+    }
+
+    /** Trae las publicaciones de la colección "publicaciones" de Firestore. */
+    private void cargarPublicaciones() {
+        cargando = true;
         mostrarPublicaciones();
+
+        PublicacionRepositorio.obtenerPublicaciones(new ResultadoCallback<List<Publicacion>>() {
+            @Override
+            public void onExito(List<Publicacion> resultado) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                cargando = false;
+                publicaciones.clear();
+                publicaciones.addAll(resultado);
+                mostrarPublicaciones();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                Log.e(TAG, "Error al cargar publicaciones desde Firestore", error);
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                cargando = false;
+                mostrarPublicaciones();
+                Toast.makeText(ExplorarActivity.this, R.string.error_cargar_publicaciones,
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void configurarChips() {
@@ -207,7 +243,8 @@ public class ExplorarActivity extends AppCompatActivity {
         for (Publicacion p : filtradas) {
             publicacionesLayout.addView(crearItem(p));
         }
-        sinPublicacionesLayout.setVisibility(filtradas.isEmpty() ? View.VISIBLE : View.GONE);
+        // Mientras se cargan no se muestra "No hay publicaciones"
+        sinPublicacionesLayout.setVisibility(!cargando && filtradas.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private View crearItem(Publicacion p) {

@@ -1,10 +1,9 @@
 package com.example.tcg;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
-/** Publicación del marketplace (pantalla Explorar). */
+/**
+ * Publicación del marketplace (pantalla Explorar).
+ * Se lee de la colección "publicaciones" de Firestore (ver {@link PublicacionRepositorio}).
+ */
 public class Publicacion {
 
     public enum Intencion {
@@ -45,28 +44,5 @@ public class Publicacion {
         this.ratingVendedor = ratingVendedor;
         this.provincia = provincia;
         this.orden = orden;
-    }
-
-    /** Publicaciones de ejemplo hasta que haya un backend. */
-    public static List<Publicacion> ejemplos() {
-        String base = "https://images.pokemontcg.io/base1/";
-        return new ArrayList<>(Arrays.asList(
-                new Publicacion("Charizard", "Base", "4", base + "4.png",
-                        Intencion.VENDO, 85000, "Ash", 4.8f, "Buenos Aires", 8),
-                new Publicacion("Blastoise", "Base", "2", base + "2.png",
-                        Intencion.CAMBIO, null, "Misty", 4.2f, "CABA", 7),
-                new Publicacion("Pikachu", "Base", "58", base + "58.png",
-                        Intencion.VENDO, 3500, "Brock", 3.9f, "Córdoba", 6),
-                new Publicacion("Mewtwo", "Base", "10", base + "10.png",
-                        Intencion.BUSCO, null, "Gary", 4.5f, "Santa Fe", 5),
-                new Publicacion("Venusaur", "Base", "15", base + "15.png",
-                        Intencion.VENDO, 42000, "Erika", 5f, "Mendoza", 4),
-                new Publicacion("Alakazam", "Base", "1", base + "1.png",
-                        Intencion.CAMBIO, null, "Sabrina", 4.0f, "Buenos Aires", 3),
-                new Publicacion("Gyarados", "Base", "6", base + "6.png",
-                        Intencion.VENDO, 18000, "Misty", 4.2f, "CABA", 2),
-                new Publicacion("Machamp", "Base", "8", base + "8.png",
-                        Intencion.BUSCO, null, "Bruno", 3.5f, "Tucumán", 1)
-        ));
     }
 }
