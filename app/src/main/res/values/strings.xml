@@ -30,6 +30,8 @@
     <string name="login_error_red">Sin conexión. Revisá tu internet</string>
     <string name="login_error_generico">No se pudo completar la operación</string>
     <string name="login_cuenta_creada">¡Cuenta creada!</string>
+    <string name="bienvenida">¡Hola, %1$s!</string>
+    <string name="error_cargar_perfil">No se pudo cargar tu perfil. Revisá tu conexión</string>
 
     <!-- Explorar -->
     <string name="explorar_titulo">Explorar</string>
@@ -70,6 +72,7 @@
     <string name="nombre">Nombre</string>
     <string name="guardar">Guardar</string>
     <string name="perfil_actualizado">Perfil actualizado</string>
+    <string name="error_guardar_perfil">No se pudo guardar el perfil. Probá de nuevo</string>
     <string name="error_nombre_vacio">El nombre no puede estar vacío</string>
     <string name="proximamente">Próximamente</string>
 

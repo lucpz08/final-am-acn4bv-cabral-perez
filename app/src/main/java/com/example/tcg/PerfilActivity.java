@@ -2,9 +2,11 @@ package com.example.tcg;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -22,6 +24,8 @@ import java.util.Arrays;
 import java.util.List;
 
 public class PerfilActivity extends AppCompatActivity {
+
+    private static final String TAG = "PerfilActivity";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,22 +94,46 @@ public class PerfilActivity extends AppCompatActivity {
                 .create();
 
         // El listener se asigna después de show() para que el diálogo no se cierre si hay error
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String nombre = nombreEditText.getText().toString().trim();
-            if (nombre.isEmpty()) {
-                nombreEditText.setError(getString(R.string.error_nombre_vacio));
-                return;
-            }
-            int posicion = provinciaSpinner.getSelectedItemPosition();
-            Sesion.setNombre(nombre);
-            Sesion.setProvincia(posicion > 0 ? opciones.get(posicion) : null);
+        dialog.setOnShowListener(d -> {
+            Button guardarButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            guardarButton.setOnClickListener(v -> {
+                String nombre = nombreEditText.getText().toString().trim();
+                if (nombre.isEmpty()) {
+                    nombreEditText.setError(getString(R.string.error_nombre_vacio));
+                    return;
+                }
+                int posicion = provinciaSpinner.getSelectedItemPosition();
+                String provincia = posicion > 0 ? opciones.get(posicion) : null;
 
-            mostrarDatos();
-            Toast.makeText(this, R.string.perfil_actualizado, Toast.LENGTH_SHORT).show();
-            dialog.dismiss();
-        }));
+                // Se deshabilita mientras Firestore responde, para evitar guardar dos veces
+                guardarButton.setEnabled(false);
+                guardarPerfil(nombre, provincia, dialog, guardarButton);
+            });
+        });
 
         dialog.show();
+    }
+
+    /** Guarda nombre y provincia en Firestore; la pantalla se actualiza solo si se guardó bien. */
+    private void guardarPerfil(String nombre, String provincia, AlertDialog dialog, Button guardarButton) {
+        UsuarioRepositorio.actualizarPerfil(Sesion.getUid(), nombre, provincia,
+                new UsuarioRepositorio.Callback<Void>() {
+                    @Override
+                    public void onExito(Void sinResultado) {
+                        Sesion.setNombre(nombre);
+                        Sesion.setProvincia(provincia);
+                        mostrarDatos();
+                        Toast.makeText(PerfilActivity.this, R.string.perfil_actualizado, Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                    }
+
+                    @Override
+                    public void onError(Exception error) {
+                        Log.w(TAG, "No se pudo guardar el perfil en Firestore", error);
+                        guardarButton.setEnabled(true);
+                        Toast.makeText(PerfilActivity.this, R.string.error_guardar_perfil, Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 
     private void confirmarCerrarSesion() {

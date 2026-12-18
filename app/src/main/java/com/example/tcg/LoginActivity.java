@@ -2,6 +2,7 @@ package com.example.tcg;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
@@ -21,6 +22,8 @@ import com.google.firebase.auth.FirebaseUser;
 
 public class LoginActivity extends AppCompatActivity {
 
+    private static final String TAG = "LoginActivity";
+
     private FirebaseAuth auth;
 
     private EditText emailEditText;
@@ -34,12 +37,6 @@ public class LoginActivity extends AppCompatActivity {
 
         auth = FirebaseAuth.getInstance();
 
-        // Si ya hay una sesión iniciada en Firebase, se entra directo al álbum
-        if (auth.getCurrentUser() != null) {
-            abrirAlbum(auth.getCurrentUser());
-            return;
-        }
-
         setContentView(R.layout.activity_login);
 
         emailEditText = findViewById(R.id.emailEditText);
@@ -49,6 +46,13 @@ public class LoginActivity extends AppCompatActivity {
 
         loginButton.setOnClickListener(v -> iniciarSesion());
         registerButton.setOnClickListener(v -> crearCuenta());
+
+        // Si ya hay una sesión iniciada en Firebase, se carga el perfil y se entra directo al álbum
+        FirebaseUser usuarioActual = auth.getCurrentUser();
+        if (usuarioActual != null) {
+            setCargando(true);
+            cargarPerfilYEntrar(usuarioActual);
+        }
     }
 
     private void iniciarSesion() {
@@ -73,12 +77,13 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void procesarResultado(Task<AuthResult> task) {
-        setCargando(false);
-
         if (task.isSuccessful() && task.getResult().getUser() != null) {
-            abrirAlbum(task.getResult().getUser());
+            // Los botones siguen deshabilitados hasta que llegue el perfil de Firestore
+            cargarPerfilYEntrar(task.getResult().getUser());
             return;
         }
+
+        setCargando(false);
 
         Exception error = task.getException();
         int mensaje;
@@ -121,8 +126,27 @@ public class LoginActivity extends AppCompatActivity {
         return true;
     }
 
-    private void abrirAlbum(FirebaseUser usuario) {
-        Sesion.iniciar(usuario);
+    /** Trae (o crea) el documento del usuario en Firestore y recién ahí abre el álbum. */
+    private void cargarPerfilYEntrar(FirebaseUser usuario) {
+        UsuarioRepositorio.obtenerOCrear(usuario, new UsuarioRepositorio.Callback<Usuario>() {
+            @Override
+            public void onExito(Usuario perfil) {
+                abrirAlbum(usuario, perfil);
+            }
+
+            @Override
+            public void onError(Exception error) {
+                // El login ya fue válido: se entra igual, con los datos por defecto
+                Log.w(TAG, "No se pudo cargar el perfil desde Firestore", error);
+                Toast.makeText(LoginActivity.this, R.string.error_cargar_perfil, Toast.LENGTH_LONG).show();
+                abrirAlbum(usuario, null);
+            }
+        });
+    }
+
+    private void abrirAlbum(FirebaseUser usuario, Usuario perfil) {
+        Sesion.iniciar(usuario, perfil);
+        Toast.makeText(this, getString(R.string.bienvenida, Sesion.getNombre()), Toast.LENGTH_SHORT).show();
 
         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
         intent.putExtra("usuario_email", usuario.getEmail());

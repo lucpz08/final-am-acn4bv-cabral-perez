@@ -8,10 +8,12 @@ import java.util.Calendar;
 
 /**
  * Datos del usuario logueado, compartidos entre pantallas mientras la app está abierta.
- * La autenticación la hace Firebase Auth; nombre y provincia por ahora viven en memoria.
+ * La autenticación la hace Firebase Auth; nombre y provincia se leen del perfil guardado
+ * en Firestore (ver {@link UsuarioRepositorio}) y quedan acá para no consultarlos en cada pantalla.
  */
 public final class Sesion {
 
+    private static String uid;
     private static String email;
     private static String nombre;
     private static String provincia;
@@ -23,12 +25,17 @@ public final class Sesion {
     private Sesion() {
     }
 
-    public static void iniciar(FirebaseUser usuario) {
+    /**
+     * @param perfil datos traídos de Firestore; puede ser null si no se pudieron cargar
+     *               (por ejemplo, sin conexión), en ese caso se usan valores por defecto.
+     */
+    public static void iniciar(FirebaseUser usuario, Usuario perfil) {
+        uid = usuario.getUid();
         email = usuario.getEmail();
-        nombre = usuario.getDisplayName() != null && !usuario.getDisplayName().isEmpty()
-                ? usuario.getDisplayName()
+        nombre = perfil != null && perfil.getNombre() != null && !perfil.getNombre().isEmpty()
+                ? perfil.getNombre()
                 : getUsername();
-        provincia = null;
+        provincia = perfil != null ? perfil.getProvincia() : null;
 
         // "Miembro desde": año en que se creó la cuenta en Firebase
         Calendar calendario = Calendar.getInstance();
@@ -44,9 +51,14 @@ public final class Sesion {
 
     public static void cerrar() {
         FirebaseAuth.getInstance().signOut();
+        uid = null;
         email = null;
         nombre = null;
         provincia = null;
+    }
+
+    public static String getUid() {
+        return uid;
     }
 
     public static String getUsername() {
