@@ -128,7 +128,7 @@ public class LoginActivity extends AppCompatActivity {
 
     /** Trae (o crea) el documento del usuario en Firestore y recién ahí abre el álbum. */
     private void cargarPerfilYEntrar(FirebaseUser usuario) {
-        UsuarioRepositorio.obtenerOCrear(usuario, new UsuarioRepositorio.Callback<Usuario>() {
+        UsuarioRepositorio.obtenerOCrear(usuario, new ResultadoCallback<Usuario>() {
             @Override
             public void onExito(Usuario perfil) {
                 abrirAlbum(usuario, perfil);

@@ -117,7 +117,7 @@ public class PerfilActivity extends AppCompatActivity {
     /** Guarda nombre y provincia en Firestore; la pantalla se actualiza solo si se guardó bien. */
     private void guardarPerfil(String nombre, String provincia, AlertDialog dialog, Button guardarButton) {
         UsuarioRepositorio.actualizarPerfil(Sesion.getUid(), nombre, provincia,
-                new UsuarioRepositorio.Callback<Void>() {
+                new ResultadoCallback<Void>() {
                     @Override
                     public void onExito(Void sinResultado) {
                         Sesion.setNombre(nombre);

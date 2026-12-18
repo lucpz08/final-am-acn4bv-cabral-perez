@@ -16,13 +16,6 @@ public final class UsuarioRepositorio {
 
     private static final String COLECCION_USUARIOS = "usuarios";
 
-    /** Respuesta asíncrona: Firestore contesta más tarde, no en el momento. */
-    public interface Callback<T> {
-        void onExito(T resultado);
-
-        void onError(Exception error);
-    }
-
     private UsuarioRepositorio() {
     }
 
@@ -36,7 +29,7 @@ public final class UsuarioRepositorio {
      * Trae el perfil del usuario. Si todavía no tiene documento
      * (cuenta recién creada o creada antes de usar Firestore), lo crea con datos iniciales.
      */
-    public static void obtenerOCrear(FirebaseUser usuario, Callback<Usuario> callback) {
+    public static void obtenerOCrear(FirebaseUser usuario, ResultadoCallback<Usuario> callback) {
         documentoDe(usuario.getUid()).get()
                 .addOnSuccessListener(documento -> {
                     Usuario perfil = documento.exists() ? documento.toObject(Usuario.class) : null;
@@ -49,7 +42,7 @@ public final class UsuarioRepositorio {
                 .addOnFailureListener(callback::onError);
     }
 
-    private static void crear(FirebaseUser usuario, Callback<Usuario> callback) {
+    private static void crear(FirebaseUser usuario, ResultadoCallback<Usuario> callback) {
         String email = usuario.getEmail();
         // Nombre inicial: la parte del email antes del @, se puede cambiar desde "Editar perfil"
         String nombre = email != null && email.contains("@")
@@ -64,7 +57,7 @@ public final class UsuarioRepositorio {
 
     /** Guarda los datos editables del perfil sin pisar el resto de los campos del documento. */
     public static void actualizarPerfil(String uid, String nombre, String provincia,
-                                        Callback<Void> callback) {
+                                        ResultadoCallback<Void> callback) {
         Map<String, Object> cambios = new HashMap<>();
         cambios.put("nombre", nombre);
         cambios.put("provincia", provincia);

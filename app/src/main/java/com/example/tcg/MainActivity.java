@@ -27,7 +27,6 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final int CANTIDAD_CARTAS_INICIALES = 8;
     private static final String TAG = "PokemonTCG";
 
     private final PokemonTcgApi pokemonTcgApi = new PokemonTcgApi();
@@ -70,10 +69,11 @@ public class MainActivity extends AppCompatActivity {
         // Navegación centralizada
         Navbar.configurar(this, R.id.albumButton);
 
-        // Cargar cartas iniciales
+        // Cargar las cartas guardadas del usuario
         cargarAlbum();
     }
 
+    /** Trae el álbum del usuario desde Firestore (usuarios/{uid}/cartas). */
     private void cargarAlbum() {
 
         // Evitar varias solicitudes simultáneas
@@ -87,71 +87,39 @@ public class MainActivity extends AppCompatActivity {
         nroCartasTextview.setTextColor(getColor(R.color.text_muted));
         nroCartasTextview.setOnClickListener(null);
 
-        pokemonTcgApi.fetchCards(
-                CANTIDAD_CARTAS_INICIALES,
-                new PokemonTcgApi.CardsCallback() {
+        // Firestore ya responde en el hilo principal, no hace falta runOnUiThread
+        AlbumRepositorio.obtenerCartas(Sesion.getUid(), new ResultadoCallback<List<Card>>() {
 
-                    @Override
-                    public void onSuccess(List<Card> cards) {
-
-                        runOnUiThread(() -> {
-
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-
-                            cargandoAlbum = false;
-
-                            if (cards == null || cards.isEmpty()) {
-                                mostrarErrorCarga(
-                                        "No se encontraron cartas. Tocá para reintentar"
-                                );
-                                return;
-                            }
-
-                            mostrarCartas(cards);
-                        });
-                    }
-
-                    @Override
-                    public void onError(Exception e) {
-
-                        Log.e(
-                                TAG,
-                                "Error al cargar el álbum desde la API",
-                                e
-                        );
-
-                        runOnUiThread(() -> {
-
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-
-                            cargandoAlbum = false;
-
-                            mostrarErrorCarga(
-                                    "Error al cargar. Tocá para reintentar"
-                            );
-                        });
-                    }
+            @Override
+            public void onExito(List<Card> cartas) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
                 }
-        );
+                cargandoAlbum = false;
+                mostrarCartas(cartas);
+            }
+
+            @Override
+            public void onError(Exception error) {
+                Log.e(TAG, "Error al cargar el álbum desde Firestore", error);
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                cargandoAlbum = false;
+                mostrarErrorCarga();
+            }
+        });
     }
 
-    private void mostrarErrorCarga(String mensaje) {
+    private void mostrarErrorCarga() {
 
-        nroCartasTextview.setText(mensaje);
+        nroCartasTextview.setText(R.string.error_cargar_album_reintentar);
         nroCartasTextview.setTextColor(getColor(R.color.primary));
 
-        // Permitir volver a consultar la API
+        // Permitir volver a consultar la base de datos
         nroCartasTextview.setOnClickListener(v -> cargarAlbum());
 
-        Toast.makeText(
-                this,
-                "No se pudo cargar el álbum",
-                Toast.LENGTH_SHORT
-        ).show();
+        Toast.makeText(this, R.string.error_cargar_album, Toast.LENGTH_SHORT).show();
     }
 
     private void mostrarCartas(List<Card> cards) {
@@ -370,12 +338,68 @@ public class MainActivity extends AppCompatActivity {
         // Agregar carta seleccionada
         fila.setOnClickListener(v -> {
 
-            agregarCartaAlAlbum(card);
+            guardarCartaEnAlbum(card);
 
             dialog.dismiss();
         });
 
         return fila;
+    }
+
+    /** Guarda la carta en Firestore y, si se guardó bien, la muestra en la grilla. */
+    private void guardarCartaEnAlbum(Card card) {
+
+        AlbumRepositorio.agregarCarta(Sesion.getUid(), card, new ResultadoCallback<Card>() {
+
+            @Override
+            public void onExito(Card cartaGuardada) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                agregarCartaAlAlbum(cartaGuardada);
+                Toast.makeText(MainActivity.this,
+                        getString(R.string.carta_agregada, cartaGuardada.name),
+                        Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                Log.e(TAG, "Error al guardar la carta en Firestore", error);
+                Toast.makeText(MainActivity.this, R.string.error_agregar_carta, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    /** Pide confirmación y quita la carta de Firestore y de la grilla. */
+    private void confirmarQuitarCarta(Card card, View vistaDeCarta) {
+
+        new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.quitar_carta_confirmar, card.name))
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.quitar, (d, which) ->
+                        AlbumRepositorio.quitarCarta(Sesion.getUid(), card.id, new ResultadoCallback<Void>() {
+
+                            @Override
+                            public void onExito(Void sinResultado) {
+                                if (isFinishing() || isDestroyed()) {
+                                    return;
+                                }
+                                cardsGridLayout.removeView(vistaDeCarta);
+                                cantidadDeCartas--;
+                                actualizarContador();
+                                Toast.makeText(MainActivity.this,
+                                        getString(R.string.carta_quitada, card.name),
+                                        Toast.LENGTH_SHORT).show();
+                            }
+
+                            @Override
+                            public void onError(Exception error) {
+                                Log.e(TAG, "Error al quitar la carta de Firestore", error);
+                                Toast.makeText(MainActivity.this, R.string.error_quitar_carta,
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        }))
+                .show();
     }
 
     private void agregarCartaAlAlbum(Card card) {
@@ -409,12 +433,17 @@ public class MainActivity extends AppCompatActivity {
                 getColor(R.color.text_muted)
         );
 
-        nroCartasTextview.setText(
-                getString(
-                        R.string.cantidad_cartas,
-                        cantidadDeCartas
-                )
-        );
+        // Con el álbum vacío se indica cómo empezar, en vez de mostrar "0 cartas"
+        if (cantidadDeCartas == 0) {
+            nroCartasTextview.setText(R.string.album_vacio);
+        } else {
+            nroCartasTextview.setText(
+                    getString(
+                            R.string.cantidad_cartas,
+                            cantidadDeCartas
+                    )
+            );
+        }
 
         // Desactivar reintento cuando ya cargó correctamente
         nroCartasTextview.setOnClickListener(null);
@@ -445,6 +474,12 @@ public class MainActivity extends AppCompatActivity {
                         Toast.LENGTH_SHORT
                 ).show()
         );
+
+        // Mantener presionada la carta para quitarla del álbum
+        imageView.setOnLongClickListener(v -> {
+            confirmarQuitarCarta(card, imageView);
+            return true;
+        });
 
         return imageView;
     }

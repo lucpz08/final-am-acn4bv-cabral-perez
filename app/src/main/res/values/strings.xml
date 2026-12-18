@@ -10,6 +10,15 @@
     <string name="cancelar">Cancelar</string>
     <string name="sin_resultados">Sin resultados</string>
     <string name="error_buscar_carta">No se pudo buscar cartas</string>
+    <string name="album_vacio">Tu álbum está vacío. Tocá + para agregar cartas</string>
+    <string name="error_cargar_album">No se pudo cargar el álbum</string>
+    <string name="error_cargar_album_reintentar">Error al cargar. Tocá para reintentar</string>
+    <string name="carta_agregada">%1$s se agregó al álbum</string>
+    <string name="error_agregar_carta">No se pudo agregar la carta. Probá de nuevo</string>
+    <string name="quitar">Quitar</string>
+    <string name="quitar_carta_confirmar">¿Querés quitar %1$s de tu álbum?</string>
+    <string name="carta_quitada">%1$s se quitó del álbum</string>
+    <string name="error_quitar_carta">No se pudo quitar la carta. Probá de nuevo</string>
     <string name="nav_album">Álbum</string>
     <string name="nav_explorar">Explorar</string>
     <string name="nav_chats">Chats</string>
