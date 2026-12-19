@@ -10,6 +10,9 @@
     <string name="cancelar">Cancelar</string>
     <string name="sin_resultados">Sin resultados</string>
     <string name="error_buscar_carta">No se pudo buscar cartas</string>
+    <string name="buscando_cartas">Buscando cartas…</string>
+    <string name="error_busqueda_vacia">Ingresá el nombre de una carta</string>
+    <string name="error_busqueda">No se pudo realizar la búsqueda. Intentá nuevamente.</string>
     <string name="album_vacio">Tu álbum está vacío. Tocá + para agregar cartas</string>
     <string name="error_cargar_album">No se pudo cargar el álbum</string>
     <string name="error_cargar_album_reintentar">Error al cargar. Tocá para reintentar</string>
@@ -38,6 +41,8 @@
     <string name="login_error_password_corta">La contraseña debe tener al menos 6 caracteres</string>
     <string name="login_error_red">Sin conexión. Revisá tu internet</string>
     <string name="login_error_generico">No se pudo completar la operación</string>
+    <string name="login_email_hint">ejemplo@correo.com</string>
+    <string name="login_password_hint">Ingresá tu contraseña</string>
     <string name="login_cuenta_creada">¡Cuenta creada!</string>
     <string name="bienvenida">¡Hola, %1$s!</string>
     <string name="error_cargar_perfil">No se pudo cargar tu perfil. Revisá tu conexión</string>
@@ -121,6 +126,16 @@
     <string name="chats_sales">Ventas</string>
     <string name="chats_empty">No hay conversaciones</string>
     <string name="chats_new">Nueva conversación</string>
+    <string name="categoria_intercambio">Intercambio</string>
+    <string name="categoria_claim">Claim</string>
+    <string name="categoria_venta">Venta</string>
+
+    <!-- Conversación -->
+    <string name="volver">Volver</string>
+    <string name="conversacion_sin_nombre">Conversación</string>
+    <string name="error_mensaje_vacio">Escribí un mensaje</string>
+    <string name="mensaje_ejemplo_saludo">¡Hola! ¿Cómo estás?</string>
+    <string name="mensaje_ejemplo_respuesta">¡Buenas! Todo bien, ¿vos?</string>
 
     <!-- Conversación -->
     <string name="conversation_message_hint">Escribí un mensaje...</string>

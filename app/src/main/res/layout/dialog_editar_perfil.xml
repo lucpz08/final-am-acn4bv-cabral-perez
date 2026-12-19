@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:text="@string/nombre"
         android:textColor="@color/text_muted"
-        android:textSize="12sp"
+        android:textSize="@dimen/label_text_size"
         android:textStyle="bold" />
 
     <EditText
@@ -28,11 +28,11 @@
         android:layout_height="wrap_content"
         android:text="@string/provincia"
         android:textColor="@color/text_muted"
-        android:textSize="12sp"
+        android:textSize="@dimen/label_text_size"
         android:textStyle="bold" />
 
     <Spinner
         android:id="@+id/provinciaSpinner"
         android:layout_width="match_parent"
-        android:layout_height="48dp" />
+        android:layout_height="@dimen/input_height" />
 </LinearLayout>

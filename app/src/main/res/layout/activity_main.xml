@@ -48,9 +48,9 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginStart="@dimen/spacing_md"
-            android:layout_marginTop="60dp"
+            android:layout_marginTop="@dimen/screen_header_height"
             android:layout_marginEnd="@dimen/spacing_md"
-            android:layout_marginBottom="60dp"
+            android:layout_marginBottom="@dimen/navbar_height"
             android:background="@drawable/border_radius"
             app:layout_constraintBottom_toTopOf="@+id/NavbarLayout"
             app:layout_constraintEnd_toEndOf="parent"
@@ -61,7 +61,7 @@
                 android:id="@+id/cardsGridLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="8dp"
+                android:paddingTop="@dimen/spacing_sm"
                 app:columnCount="3"
                 app:useDefaultMargins="false" />
         </ScrollView>

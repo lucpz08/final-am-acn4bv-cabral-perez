@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="@dimen/spacing_md">
 
     <EditText
         android:id="@+id/busquedaEditText"
@@ -18,13 +18,13 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="@dimen/spacing_sm"
         android:text="@string/buscar" />
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="300dp"
-        android:layout_marginTop="8dp">
+        android:layout_height="@dimen/search_results_height"
+        android:layout_marginTop="@dimen/spacing_sm">
 
         <LinearLayout
             android:id="@+id/resultadosLayout"

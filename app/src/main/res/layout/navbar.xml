@@ -21,7 +21,7 @@
             android:backgroundTint="@color/surface"
             android:drawableTop="@drawable/icon__lbum"
             android:gravity="center"
-            android:padding="8dp"
+            android:padding="@dimen/spacing_sm"
             android:text="@string/nav_album"
             android:textColor="@color/text_muted" />
 
@@ -42,7 +42,7 @@
             android:backgroundTint="@color/surface"
             android:drawableTop="@drawable/icon_explorar"
             android:gravity="center"
-            android:padding="8dp"
+            android:padding="@dimen/spacing_sm"
             android:text="@string/nav_explorar"
             android:textColor="@color/text_muted" />
 
@@ -63,7 +63,7 @@
             android:backgroundTint="@color/surface"
             android:drawableTop="@drawable/icon_chats"
             android:gravity="center"
-            android:padding="8dp"
+            android:padding="@dimen/spacing_sm"
             android:text="@string/nav_chats"
             android:textColor="@color/text_muted" />
 
@@ -84,7 +84,7 @@
             android:backgroundTint="@color/surface"
             android:drawableTop="@drawable/icon_perfil"
             android:gravity="center"
-            android:padding="8dp"
+            android:padding="@dimen/spacing_sm"
             android:text="@string/nav_perfil"
             android:textColor="@color/text_muted" />
     </LinearLayout>

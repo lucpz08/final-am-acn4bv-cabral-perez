@@ -4,6 +4,7 @@ import android.graphics.Typeface;
 import android.widget.ImageButton;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
@@ -38,7 +39,7 @@ public class ConversationActivity extends AppCompatActivity {
         String nombre = getIntent().getStringExtra("nombre");
         String categoria = getIntent().getStringExtra("categoria");
 
-        if (nombre == null) nombre = "Conversación";
+        if (nombre == null) nombre = getString(R.string.conversacion_sin_nombre);
         if (categoria == null) categoria = "";
 
         conversationName.setText(nombre);
@@ -56,8 +57,8 @@ public class ConversationActivity extends AppCompatActivity {
 
     private void cargarMensajesEjemplo(String nombre) {
 
-        agregarMensaje("¡Hola! ¿Cómo estás?", false);
-        agregarMensaje("¡Buenas! Todo bien, ¿vos?", true);
+        agregarMensaje(getString(R.string.mensaje_ejemplo_saludo), false);
+        agregarMensaje(getString(R.string.mensaje_ejemplo_respuesta), true);
 
         if (nombre.equals("Martina Gómez")) {
             agregarMensaje(
@@ -92,7 +93,8 @@ public class ConversationActivity extends AppCompatActivity {
         // Contenedor de la burbuja
         LinearLayout fila = new LinearLayout(this);
         fila.setGravity(propio ? Gravity.END : Gravity.START);
-        fila.setPadding(0, 8, 0, 8);
+        int paddingFila = getResources().getDimensionPixelSize(R.dimen.message_row_padding_vertical);
+        fila.setPadding(0, paddingFila, 0, paddingFila);
 
         LinearLayout.LayoutParams filaParams =
                 new LinearLayout.LayoutParams(
@@ -105,18 +107,21 @@ public class ConversationActivity extends AppCompatActivity {
         // Texto del mensaje
         TextView mensaje = new TextView(this);
         mensaje.setText(texto);
-        mensaje.setTextSize(14);
+        mensaje.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                getResources().getDimension(R.dimen.subtitle_text_size));
         mensaje.setTextColor(
                 getColor(propio ? R.color.white : R.color.text)
         );
-        mensaje.setPadding(32, 24, 32, 24);
+        int paddingHorizontal = getResources().getDimensionPixelSize(R.dimen.message_bubble_padding_horizontal);
+        int paddingVertical = getResources().getDimensionPixelSize(R.dimen.message_bubble_padding_vertical);
+        mensaje.setPadding(paddingHorizontal, paddingVertical, paddingHorizontal, paddingVertical);
 
         // Fondo redondeado
         GradientDrawable fondo = new GradientDrawable();
         fondo.setColor(
                 getColor(propio ? R.color.primary : R.color.surface)
         );
-        fondo.setCornerRadius(32);
+        fondo.setCornerRadius(getResources().getDimension(R.dimen.message_bubble_radius));
 
         mensaje.setBackground(fondo);
 
@@ -146,7 +151,7 @@ public class ConversationActivity extends AppCompatActivity {
 
         // Evitar mensajes vacíos
         if (texto.isEmpty()) {
-            messageEditText.setError("Escribí un mensaje");
+            messageEditText.setError(getString(R.string.error_mensaje_vacio));
             return;
         }
 

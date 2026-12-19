@@ -5,6 +5,6 @@
         android:endColor="@color/primary_light"
         android:startColor="@color/primary" />
     <corners
-        android:bottomLeftRadius="28dp"
-        android:bottomRightRadius="28dp" />
+        android:bottomLeftRadius="@dimen/radius_header"
+        android:bottomRightRadius="@dimen/radius_header" />
 </shape>

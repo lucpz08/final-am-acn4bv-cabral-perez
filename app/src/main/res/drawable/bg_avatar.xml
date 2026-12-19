@@ -3,6 +3,6 @@
     android:shape="oval">
     <solid android:color="@color/white_overlay" />
     <stroke
-        android:width="2dp"
+        android:width="@dimen/stroke_thick"
         android:color="@color/white_border" />
 </shape>

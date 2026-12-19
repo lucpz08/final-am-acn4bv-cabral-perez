@@ -10,11 +10,11 @@
     <LinearLayout
         android:id="@+id/conversationHeader"
         android:layout_width="0dp"
-        android:layout_height="64dp"
+        android:layout_height="@dimen/toolbar_height"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingStart="8dp"
-        android:paddingEnd="16dp"
+        android:paddingStart="@dimen/spacing_sm"
+        android:paddingEnd="@dimen/spacing_md"
         android:background="@color/surface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -22,26 +22,26 @@
 
         <ImageButton
             android:id="@+id/backButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:padding="12dp"
+            android:layout_width="@dimen/touch_target_size"
+            android:layout_height="@dimen/touch_target_size"
+            android:padding="@dimen/spacing_sm_md"
             android:src="@drawable/ic_arrow_back"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Volver"
+            android:contentDescription="@string/volver"
             android:tint="@color/text" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/spacing_sm"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/conversationName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="17sp"
+                android:textSize="@dimen/toolbar_title_text_size"
                 android:textStyle="bold"
                 android:textColor="@color/text" />
 
@@ -49,8 +49,8 @@
                 android:id="@+id/conversationCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:textSize="12sp"
+                android:layout_marginTop="@dimen/toolbar_subtitle_margin_top"
+                android:textSize="@dimen/label_text_size"
                 android:textColor="@color/primary" />
         </LinearLayout>
 
@@ -93,17 +93,17 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:minHeight="48dp"
+            android:minHeight="@dimen/touch_target_size"
             android:hint="@string/conversation_message_hint"
             android:inputType="textCapSentences|textMultiLine"
             android:maxLines="4"
             android:padding="@dimen/spacing_sm"
-            android:textSize="14sp" />
+            android:textSize="@dimen/subtitle_text_size" />
 
         <Button
             android:id="@+id/sendMessageButton"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_height="@dimen/button_height"
             android:layout_marginStart="@dimen/spacing_sm"
             android:text="@string/conversation_send"
             android:textAllCaps="false"

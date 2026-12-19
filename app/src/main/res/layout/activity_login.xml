@@ -32,7 +32,7 @@
                 android:gravity="center"
                 android:text="@string/login_title"
                 android:textColor="@color/primary"
-                android:textSize="32sp"
+                android:textSize="@dimen/display_text_size"
                 android:textStyle="bold" />
 
             <TextView
@@ -48,7 +48,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
+                android:layout_marginTop="@dimen/spacing_xxl"
                 android:orientation="vertical">
 
                 <TextView
@@ -61,10 +61,10 @@
                 <EditText
                     android:id="@+id/emailEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="@dimen/login_input_height"
                     android:layout_marginTop="@dimen/spacing_sm"
                     android:background="@drawable/border_radius"
-                    android:hint="ejemplo@correo.com"
+                    android:hint="@string/login_email_hint"
                     android:inputType="textEmailAddress"
                     android:paddingHorizontal="@dimen/spacing_md"
                     android:singleLine="true"
@@ -82,10 +82,10 @@
                 <EditText
                     android:id="@+id/passwordEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="@dimen/login_input_height"
                     android:layout_marginTop="@dimen/spacing_sm"
                     android:background="@drawable/border_radius"
-                    android:hint="Ingresá tu contraseña"
+                    android:hint="@string/login_password_hint"
                     android:inputType="textPassword"
                     android:paddingHorizontal="@dimen/spacing_md"
                     android:singleLine="true"
@@ -95,14 +95,14 @@
                 <Button
                     android:id="@+id/loginButton"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="32dp"
+                    android:layout_height="@dimen/primary_button_height"
+                    android:layout_marginTop="@dimen/spacing_xl"
                     android:background="@drawable/bg_login_button"
                     android:backgroundTint="@null"
                     android:text="@string/login_button"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="16sp" />
+                    android:textSize="@dimen/button_text_size" />
 
                 <Button
                     android:id="@+id/registerButton"

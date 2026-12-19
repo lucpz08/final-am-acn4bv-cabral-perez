@@ -178,7 +178,7 @@ public class MainActivity extends AppCompatActivity {
 
             if (TextUtils.isEmpty(query)) {
                 busquedaEditText.setError(
-                        "Ingresá el nombre de una carta"
+                        getString(R.string.error_busqueda_vacia)
                 );
                 return;
             }
@@ -200,9 +200,12 @@ public class MainActivity extends AppCompatActivity {
 
         resultadosLayout.removeAllViews();
 
+        // Padding de los mensajes de estado de la búsqueda (en píxeles, a partir de dimens.xml)
+        int paddingEstado = getResources().getDimensionPixelSize(R.dimen.spacing_md);
+
         TextView cargando = new TextView(this);
-        cargando.setText("Buscando cartas...");
-        cargando.setPadding(16, 16, 16, 16);
+        cargando.setText(R.string.buscando_cartas);
+        cargando.setPadding(paddingEstado, paddingEstado, paddingEstado, paddingEstado);
 
         resultadosLayout.addView(cargando);
 
@@ -232,7 +235,7 @@ public class MainActivity extends AppCompatActivity {
                             );
 
                             sinResultados.setPadding(
-                                    16, 16, 16, 16
+                                    paddingEstado, paddingEstado, paddingEstado, paddingEstado
                             );
 
                             resultadosLayout.addView(sinResultados);
@@ -267,15 +270,13 @@ public class MainActivity extends AppCompatActivity {
                         TextView error =
                                 new TextView(MainActivity.this);
 
-                        error.setText(
-                                "No se pudo realizar la búsqueda. Intentá nuevamente."
-                        );
+                        error.setText(R.string.error_busqueda);
 
                         error.setTextColor(
                                 getColor(R.color.primary)
                         );
 
-                        error.setPadding(16, 16, 16, 16);
+                        error.setPadding(paddingEstado, paddingEstado, paddingEstado, paddingEstado);
 
                         resultadosLayout.addView(error);
                     }

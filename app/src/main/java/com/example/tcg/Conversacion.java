@@ -1,21 +1,46 @@
 package com.example.tcg;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.StringRes;
+
 public class Conversacion {
+
+    /** Tipo de conversación. Los textos visibles salen de strings.xml. */
+    public enum Categoria {
+        INTERCAMBIO(R.string.categoria_intercambio, R.string.chats_trades),
+        CLAIM(R.string.categoria_claim, R.string.chats_claims),
+        VENTA(R.string.categoria_venta, R.string.chats_sales);
+
+        /** Singular, para la etiqueta de cada fila ("Intercambio"). */
+        @StringRes
+        public final int etiquetaRes;
+        /** Plural, para el filtro y el encabezado de la conversación ("Intercambios"). */
+        @StringRes
+        public final int nombreRes;
+
+        Categoria(@StringRes int etiquetaRes, @StringRes int nombreRes) {
+            this.etiquetaRes = etiquetaRes;
+            this.nombreRes = nombreRes;
+        }
+    }
 
     private final String nombre;
     private final String mensaje;
-    private final String categoria;
+    private final Categoria categoria;
     private final String hora;
     private final int mensajesSinLeer;
+    @ColorRes
+    private final int colorAvatarRes;
 
     public Conversacion(String nombre, String mensaje,
-                        String categoria, String hora,
-                        int mensajesSinLeer) {
+                        Categoria categoria, String hora,
+                        int mensajesSinLeer, @ColorRes int colorAvatarRes) {
         this.nombre = nombre;
         this.mensaje = mensaje;
         this.categoria = categoria;
         this.hora = hora;
         this.mensajesSinLeer = mensajesSinLeer;
+        this.colorAvatarRes = colorAvatarRes;
     }
 
     public String getNombre() {
@@ -26,7 +51,7 @@ public class Conversacion {
         return mensaje;
     }
 
-    public String getCategoria() {
+    public Categoria getCategoria() {
         return categoria;
     }
 
@@ -36,5 +61,10 @@ public class Conversacion {
 
     public int getMensajesSinLeer() {
         return mensajesSinLeer;
+    }
+
+    @ColorRes
+    public int getColorAvatarRes() {
+        return colorAvatarRes;
     }
 }

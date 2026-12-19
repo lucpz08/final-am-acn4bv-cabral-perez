@@ -15,4 +15,11 @@
     <color name="white_translucent">#D9FFFFFF</color>
     <color name="white_overlay">#33FFFFFF</color>
     <color name="white_border">#99FFFFFF</color>
+
+    <!-- Avatares de la lista de chats -->
+    <color name="avatar_naranja">#F5A14F</color>
+    <color name="avatar_azul">#5C8FF0</color>
+    <color name="avatar_rosa">#E45F9C</color>
+    <color name="avatar_marron">#B57A45</color>
+    <color name="avatar_violeta">#9773E8</color>
 </resources>

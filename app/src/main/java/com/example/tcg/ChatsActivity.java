@@ -51,69 +51,76 @@ public class ChatsActivity extends AppCompatActivity {
         // Botón para nueva conversación
         configurarNuevaConversacion();
 
-        // Mostrar todas las conversaciones inicialmente
-        mostrarConversaciones("Todos");
+        // Mostrar todas las conversaciones inicialmente (null = sin filtro)
+        mostrarConversaciones(null);
     }
 
     private void cargarConversaciones() {
 
+        // Datos de ejemplo: representan lo que llegaría del servidor de mensajería
         conversaciones.add(new Conversacion(
                 "Martina Gómez",
                 "¿Te sirve la Charizard por mi Umbreon?",
-                "Intercambios",
+                Conversacion.Categoria.INTERCAMBIO,
                 "15:42",
-                2
+                2,
+                R.color.avatar_naranja
         ));
 
         conversaciones.add(new Conversacion(
                 "Juanpi_TCG",
                 "Dale, te la guardo hasta el sábado",
-                "Claims",
+                Conversacion.Categoria.CLAIM,
                 "14:10",
-                1
+                1,
+                R.color.avatar_azul
         ));
 
         conversaciones.add(new Conversacion(
                 "Sofía Rivas",
                 "Perfecto, te paso el alias para transferir",
-                "Ventas",
+                Conversacion.Categoria.VENTA,
                 "Ayer",
-                0
+                0,
+                R.color.avatar_rosa
         ));
 
         conversaciones.add(new Conversacion(
                 "Nico Ferreyra",
                 "¿Nos vemos en el local de Palermo?",
-                "Intercambios",
+                Conversacion.Categoria.INTERCAMBIO,
                 "Ayer",
-                0
+                0,
+                R.color.avatar_marron
         ));
 
         conversaciones.add(new Conversacion(
                 "Lucía Paz",
                 "Buenísimo, ya la marqué como reclamada",
-                "Claims",
+                Conversacion.Categoria.CLAIM,
                 "Lun",
-                0
+                0,
+                R.color.avatar_violeta
         ));
     }
 
     private void configurarFiltros() {
 
         filterAllButton.setOnClickListener(v ->
-                mostrarConversaciones("Todos"));
+                mostrarConversaciones(null));
 
         filterTradesButton.setOnClickListener(v ->
-                mostrarConversaciones("Intercambios"));
+                mostrarConversaciones(Conversacion.Categoria.INTERCAMBIO));
 
         filterClaimsButton.setOnClickListener(v ->
-                mostrarConversaciones("Claims"));
+                mostrarConversaciones(Conversacion.Categoria.CLAIM));
 
         filterSalesButton.setOnClickListener(v ->
-                mostrarConversaciones("Ventas"));
+                mostrarConversaciones(Conversacion.Categoria.VENTA));
     }
 
-    private void mostrarConversaciones(String filtro) {
+    /** @param filtro categoría a mostrar; null muestra todas. */
+    private void mostrarConversaciones(Conversacion.Categoria filtro) {
 
         // Limpiar la lista anterior
         conversationsContainer.removeAllViews();
@@ -123,8 +130,7 @@ public class ChatsActivity extends AppCompatActivity {
         for (Conversacion conversacion : conversaciones) {
 
             // Mostrar solamente la categoría seleccionada
-            if (!filtro.equals("Todos")
-                    && !conversacion.getCategoria().equals(filtro)) {
+            if (filtro != null && conversacion.getCategoria() != filtro) {
                 continue;
             }
 
@@ -139,7 +145,9 @@ public class ChatsActivity extends AppCompatActivity {
             vacio.setText(R.string.chats_empty);
             vacio.setGravity(Gravity.CENTER);
             vacio.setTextColor(getColor(R.color.text_muted));
-            vacio.setPadding(16, 32, 16, 32);
+            int paddingHorizontal = getResources().getDimensionPixelSize(R.dimen.spacing_md);
+            int paddingVertical = getResources().getDimensionPixelSize(R.dimen.chats_empty_padding_vertical);
+            vacio.setPadding(paddingHorizontal, paddingVertical, paddingHorizontal, paddingVertical);
 
             conversationsContainer.addView(vacio);
         }
@@ -170,15 +178,7 @@ public class ChatsActivity extends AppCompatActivity {
         hora.setText(conversacion.getHora());
 
         // Categoría
-        String tipo = conversacion.getCategoria();
-
-        if (tipo.equals("Intercambios")) {
-            categoria.setText("Intercambio");
-        } else if (tipo.equals("Claims")) {
-            categoria.setText("Claim");
-        } else {
-            categoria.setText("Venta");
-        }
+        categoria.setText(conversacion.getCategoria().etiquetaRes);
 
         // Iniciales del avatar
         String[] partes = conversacion.getNombre().split(" ");
@@ -193,26 +193,8 @@ public class ChatsActivity extends AppCompatActivity {
 
         avatar.setText(iniciales.toUpperCase());
 
-        // Colores diferentes según el usuario
-        int colorAvatar;
-
-        switch (conversacion.getNombre()) {
-            case "Martina Gómez":
-                colorAvatar = 0xFFF5A14F;
-                break;
-            case "Juanpi_TCG":
-                colorAvatar = 0xFF5C8FF0;
-                break;
-            case "Sofía Rivas":
-                colorAvatar = 0xFFE45F9C;
-                break;
-            case "Nico Ferreyra":
-                colorAvatar = 0xFFB57A45;
-                break;
-            default:
-                colorAvatar = 0xFF9773E8;
-                break;
-        }
+        // Cada conversación trae su color de avatar (definido en colors.xml)
+        int colorAvatar = getColor(conversacion.getColorAvatarRes());
 
         android.graphics.drawable.GradientDrawable fondoAvatar =
                 new android.graphics.drawable.GradientDrawable();
@@ -245,7 +227,7 @@ public class ChatsActivity extends AppCompatActivity {
             );
 
             intent.putExtra("nombre", conversacion.getNombre());
-            intent.putExtra("categoria", conversacion.getCategoria());
+            intent.putExtra("categoria", getString(conversacion.getCategoria().nombreRes));
 
             startActivity(intent);
         });
@@ -259,16 +241,21 @@ public class ChatsActivity extends AppCompatActivity {
         LinearLayout.LayoutParams separadorParams =
                 new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
-                        1
+                        getResources().getDimensionPixelSize(R.dimen.divider_height)
                 );
 
-        separadorParams.setMargins(64, 0, 12, 0);
+        separadorParams.setMargins(
+                getResources().getDimensionPixelSize(R.dimen.divider_inset_start),
+                0,
+                getResources().getDimensionPixelSize(R.dimen.spacing_sm_md),
+                0
+        );
 
         conversationsContainer.addView(separador, separadorParams);
     }
 
 
-    private void actualizarBotones(String filtro) {
+    private void actualizarBotones(Conversacion.Categoria filtro) {
 
         Button[] botones = {
                 filterAllButton,
@@ -277,16 +264,17 @@ public class ChatsActivity extends AppCompatActivity {
                 filterSalesButton
         };
 
-        String[] categorias = {
-                "Todos",
-                "Intercambios",
-                "Claims",
-                "Ventas"
+        // Mismo orden que los botones; null corresponde a "Todos"
+        Conversacion.Categoria[] categorias = {
+                null,
+                Conversacion.Categoria.INTERCAMBIO,
+                Conversacion.Categoria.CLAIM,
+                Conversacion.Categoria.VENTA
         };
 
         for (int i = 0; i < botones.length; i++) {
 
-            boolean seleccionado = categorias[i].equals(filtro);
+            boolean seleccionado = categorias[i] == filtro;
 
             // Color de fondo según el filtro activo
             botones[i].setBackgroundTintList(
