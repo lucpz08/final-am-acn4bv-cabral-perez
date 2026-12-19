@@ -146,10 +146,13 @@ public class LoginActivity extends AppCompatActivity {
 
     private void abrirAlbum(FirebaseUser usuario, Usuario perfil) {
         Sesion.iniciar(usuario, perfil);
-        Toast.makeText(this, getString(R.string.bienvenida, Sesion.getNombre()), Toast.LENGTH_SHORT).show();
+
+        // El álbum usa este paquete para dar la bienvenida al entrar
+        Bundle paquete = new Bundle();
+        paquete.putString(MainActivity.EXTRA_NOMBRE_USUARIO, Sesion.getNombre());
 
         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-        intent.putExtra("usuario_email", usuario.getEmail());
+        intent.putExtras(paquete);
         startActivity(intent);
         finish();
     }

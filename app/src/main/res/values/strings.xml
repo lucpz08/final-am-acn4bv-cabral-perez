@@ -132,7 +132,7 @@
 
     <!-- Conversación -->
     <string name="volver">Volver</string>
-    <string name="conversacion_sin_nombre">Conversación</string>
+    <string name="error_abrir_conversacion">No se pudo abrir la conversación</string>
     <string name="error_mensaje_vacio">Escribí un mensaje</string>
     <string name="mensaje_ejemplo_saludo">¡Hola! ¿Cómo estás?</string>
     <string name="mensaje_ejemplo_respuesta">¡Buenas! Todo bien, ¿vos?</string>

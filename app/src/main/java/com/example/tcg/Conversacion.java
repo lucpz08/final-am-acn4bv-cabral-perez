@@ -3,7 +3,15 @@ package com.example.tcg;
 import androidx.annotation.ColorRes;
 import androidx.annotation.StringRes;
 
-public class Conversacion {
+import java.io.Serializable;
+
+/**
+ * Conversación de la pantalla Chats. Es Serializable para poder enviarla completa
+ * dentro de un Bundle a ConversationActivity.
+ */
+public class Conversacion implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** Tipo de conversación. Los textos visibles salen de strings.xml. */
     public enum Categoria {

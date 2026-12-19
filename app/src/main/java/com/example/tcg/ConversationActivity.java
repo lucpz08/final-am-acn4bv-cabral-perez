@@ -11,10 +11,15 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.os.BundleCompat;
 
 public class ConversationActivity extends AppCompatActivity {
+
+    /** Clave del paquete que envía ChatsActivity con la conversación a mostrar. */
+    public static final String EXTRA_CONVERSACION = "conversacion";
 
     private LinearLayout messagesContainer;
     private ScrollView messagesScrollView;
@@ -35,18 +40,24 @@ public class ConversationActivity extends AppCompatActivity {
         Button sendMessageButton = findViewById(R.id.sendMessageButton);
         ImageButton backButton = findViewById(R.id.backButton);
 
-        // Recuperar datos enviados desde ChatsActivity
-        String nombre = getIntent().getStringExtra("nombre");
-        String categoria = getIntent().getStringExtra("categoria");
+        // Recuperar la conversación que llega en el paquete desde ChatsActivity
+        Bundle paquete = getIntent().getExtras();
+        Conversacion conversacion = paquete != null
+                ? BundleCompat.getSerializable(paquete, EXTRA_CONVERSACION, Conversacion.class)
+                : null;
 
-        if (nombre == null) nombre = getString(R.string.conversacion_sin_nombre);
-        if (categoria == null) categoria = "";
+        if (conversacion == null) {
+            // No debería pasar: sin conversación no hay nada que mostrar
+            Toast.makeText(this, R.string.error_abrir_conversacion, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
-        conversationName.setText(nombre);
-        conversationCategory.setText(categoria);
+        conversationName.setText(conversacion.getNombre());
+        conversationCategory.setText(conversacion.getCategoria().nombreRes);
 
         // Mensajes de ejemplo
-        cargarMensajesEjemplo(nombre);
+        cargarMensajesEjemplo(conversacion);
 
         // Volver a la lista de chats
         backButton.setOnClickListener(v -> finish());
@@ -55,37 +66,13 @@ public class ConversationActivity extends AppCompatActivity {
         sendMessageButton.setOnClickListener(v -> enviarMensaje());
     }
 
-    private void cargarMensajesEjemplo(String nombre) {
+    private void cargarMensajesEjemplo(Conversacion conversacion) {
 
         agregarMensaje(getString(R.string.mensaje_ejemplo_saludo), false);
         agregarMensaje(getString(R.string.mensaje_ejemplo_respuesta), true);
 
-        if (nombre.equals("Martina Gómez")) {
-            agregarMensaje(
-                    "¿Te sirve la Charizard por mi Umbreon?",
-                    false
-            );
-        } else if (nombre.equals("Juanpi_TCG")) {
-            agregarMensaje(
-                    "Dale, te la guardo hasta el sábado",
-                    false
-            );
-        } else if (nombre.equals("Sofía Rivas")) {
-            agregarMensaje(
-                    "Perfecto, te paso el alias para transferir",
-                    false
-            );
-        } else if (nombre.equals("Nico Ferreyra")) {
-            agregarMensaje(
-                    "¿Nos vemos en el local de Palermo?",
-                    false
-            );
-        } else if (nombre.equals("Lucía Paz")) {
-            agregarMensaje(
-                    "Buenísimo, ya la marqué como reclamada",
-                    false
-            );
-        }
+        // El último mensaje es el mismo que se ve en la lista de chats
+        agregarMensaje(conversacion.getMensaje(), false);
     }
 
     private void agregarMensaje(String texto, boolean propio) {

@@ -27,6 +27,9 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
+    /** Clave del paquete que envía LoginActivity con el nombre del usuario. */
+    public static final String EXTRA_NOMBRE_USUARIO = "nombre_usuario";
+
     private static final String TAG = "PokemonTCG";
 
     // Se crea en onCreate porque Volley necesita el Context, que no existe antes
@@ -72,8 +75,21 @@ public class MainActivity extends AppCompatActivity {
         // Navegación centralizada
         Navbar.configurar(this, R.id.albumButton);
 
+        // Bienvenida solo al llegar desde el login (desde la barra inferior no hay paquete)
+        mostrarBienvenida(getIntent().getExtras());
+
         // Cargar las cartas guardadas del usuario
         cargarAlbum();
+    }
+
+    private void mostrarBienvenida(Bundle paquete) {
+        if (paquete == null) {
+            return;
+        }
+        String nombre = paquete.getString(EXTRA_NOMBRE_USUARIO);
+        if (nombre != null) {
+            Toast.makeText(this, getString(R.string.bienvenida, nombre), Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override

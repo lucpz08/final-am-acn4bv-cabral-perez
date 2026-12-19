@@ -226,8 +226,10 @@ public class ChatsActivity extends AppCompatActivity {
                     ConversationActivity.class
             );
 
-            intent.putExtra("nombre", conversacion.getNombre());
-            intent.putExtra("categoria", getString(conversacion.getCategoria().nombreRes));
+            // Se envía la conversación completa en un paquete (Bundle)
+            Bundle paquete = new Bundle();
+            paquete.putSerializable(ConversationActivity.EXTRA_CONVERSACION, conversacion);
+            intent.putExtras(paquete);
 
             startActivity(intent);
         });
