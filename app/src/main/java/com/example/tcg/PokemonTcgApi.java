@@ -1,77 +1,79 @@
 package com.example.tcg;
 
-import android.os.Handler;
-import android.os.Looper;
+import android.content.Context;
+import android.net.Uri;
+
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
+/**
+ * Cliente de la Pokémon TCG API (https://pokemontcg.io) hecho con la biblioteca Volley.
+ * Volley maneja el hilo de red y entrega la respuesta en el hilo principal,
+ * así que los callbacks pueden actualizar la interfaz directamente.
+ */
 public class PokemonTcgApi {
 
     private static final String CARDS_URL = "https://api.pokemontcg.io/v2/cards";
+    private static final int CANTIDAD_RESULTADOS_BUSQUEDA = 20;
+    private static final int TIMEOUT_MS = 10000;
+    private static final int REINTENTOS = 1;
 
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private final Handler mainThread = new Handler(Looper.getMainLooper());
+    private final RequestQueue colaDeSolicitudes;
 
     public interface CardsCallback {
         void onSuccess(List<Card> cards);
+
         void onError(Exception e);
     }
 
-    public void fetchCards(int pageSize, CardsCallback callback) {
-        execute("?pageSize=" + pageSize, callback);
+    public PokemonTcgApi(Context context) {
+        // Se usa el contexto de la aplicación para no retener la Activity
+        colaDeSolicitudes = Volley.newRequestQueue(context.getApplicationContext());
     }
 
+    /** Busca cartas cuyo nombre empiece con el texto ingresado (ej: "char" → Charizard, Charmander…). */
     public void searchCards(String query, CardsCallback callback) {
-        try {
-            String q = URLEncoder.encode("name:" + query.trim() + "*", StandardCharsets.UTF_8.name());
-            execute("?q=" + q + "&pageSize=20", callback);
-        } catch (Exception e) {
-            callback.onError(e);
-        }
+        String url = Uri.parse(CARDS_URL).buildUpon()
+                .appendQueryParameter("q", "name:" + query.trim() + "*")
+                .appendQueryParameter("pageSize", String.valueOf(CANTIDAD_RESULTADOS_BUSQUEDA))
+                .build()
+                .toString();
+
+        JsonObjectRequest solicitud = new JsonObjectRequest(
+                url,
+                respuesta -> {
+                    try {
+                        callback.onSuccess(parsearCartas(respuesta));
+                    } catch (JSONException e) {
+                        callback.onError(e);
+                    }
+                },
+                callback::onError
+        );
+
+        solicitud.setRetryPolicy(new DefaultRetryPolicy(
+                TIMEOUT_MS, REINTENTOS, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        solicitud.setTag(this);
+
+        colaDeSolicitudes.add(solicitud);
     }
 
-    private void execute(String querySuffix, CardsCallback callback) {
-        executor.execute(() -> {
-            try {
-                List<Card> cards = requestCards(querySuffix);
-                mainThread.post(() -> callback.onSuccess(cards));
-            } catch (Exception e) {
-                mainThread.post(() -> callback.onError(e));
-            }
-        });
+    /** Cancela las búsquedas en curso (por ejemplo, al cerrar la pantalla). */
+    public void cancelarSolicitudes() {
+        colaDeSolicitudes.cancelAll(this);
     }
 
-    private List<Card> requestCards(String querySuffix) throws Exception {
-        URL url = new URL(CARDS_URL + querySuffix);
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-        connection.setRequestMethod("GET");
-        connection.setConnectTimeout(10000);
-        connection.setReadTimeout(10000);
-
-        StringBuilder response = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                response.append(line);
-            }
-        } finally {
-            connection.disconnect();
-        }
-
-        JSONArray data = new JSONObject(response.toString()).getJSONArray("data");
+    private List<Card> parsearCartas(JSONObject respuesta) throws JSONException {
+        JSONArray data = respuesta.getJSONArray("data");
         List<Card> cards = new ArrayList<>();
         for (int i = 0; i < data.length(); i++) {
             JSONObject cardJson = data.getJSONObject(i);

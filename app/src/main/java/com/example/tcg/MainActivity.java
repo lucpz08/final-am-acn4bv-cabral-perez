@@ -29,7 +29,8 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "PokemonTCG";
 
-    private final PokemonTcgApi pokemonTcgApi = new PokemonTcgApi();
+    // Se crea en onCreate porque Volley necesita el Context, que no existe antes
+    private PokemonTcgApi pokemonTcgApi;
 
     private int cantidadDeCartas = 0;
     private boolean cargandoAlbum = false;
@@ -62,6 +63,8 @@ public class MainActivity extends AppCompatActivity {
                 }
         );
 
+        pokemonTcgApi = new PokemonTcgApi(this);
+
         // Referencias de la interfaz
         cardsGridLayout = findViewById(R.id.cardsGridLayout);
         nroCartasTextview = findViewById(R.id.nroCartasTextview);
@@ -71,6 +74,13 @@ public class MainActivity extends AppCompatActivity {
 
         // Cargar las cartas guardadas del usuario
         cargarAlbum();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Si había una búsqueda en curso, no hace falta esperar la respuesta
+        pokemonTcgApi.cancelarSolicitudes();
     }
 
     /** Trae el álbum del usuario desde Firestore (usuarios/{uid}/cartas). */
@@ -196,6 +206,7 @@ public class MainActivity extends AppCompatActivity {
 
         resultadosLayout.addView(cargando);
 
+        // Volley responde en el hilo principal: se puede tocar la interfaz directamente
         pokemonTcgApi.searchCards(
                 query,
                 new PokemonTcgApi.CardsCallback() {
@@ -203,40 +214,37 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onSuccess(List<Card> cards) {
 
-                        runOnUiThread(() -> {
+                        if (isFinishing()
+                                || isDestroyed()
+                                || !dialog.isShowing()) {
+                            return;
+                        }
 
-                            if (isFinishing()
-                                    || isDestroyed()
-                                    || !dialog.isShowing()) {
-                                return;
-                            }
+                        resultadosLayout.removeAllViews();
 
-                            resultadosLayout.removeAllViews();
+                        if (cards == null || cards.isEmpty()) {
 
-                            if (cards == null || cards.isEmpty()) {
+                            TextView sinResultados =
+                                    new TextView(MainActivity.this);
 
-                                TextView sinResultados =
-                                        new TextView(MainActivity.this);
+                            sinResultados.setText(
+                                    R.string.sin_resultados
+                            );
 
-                                sinResultados.setText(
-                                        R.string.sin_resultados
-                                );
+                            sinResultados.setPadding(
+                                    16, 16, 16, 16
+                            );
 
-                                sinResultados.setPadding(
-                                        16, 16, 16, 16
-                                );
+                            resultadosLayout.addView(sinResultados);
+                            return;
+                        }
 
-                                resultadosLayout.addView(sinResultados);
-                                return;
-                            }
+                        for (Card card : cards) {
 
-                            for (Card card : cards) {
-
-                                resultadosLayout.addView(
-                                        crearFilaResultado(card, dialog)
-                                );
-                            }
-                        });
+                            resultadosLayout.addView(
+                                    crearFilaResultado(card, dialog)
+                            );
+                        }
                     }
 
                     @Override
@@ -248,31 +256,28 @@ public class MainActivity extends AppCompatActivity {
                                 e
                         );
 
-                        runOnUiThread(() -> {
+                        if (isFinishing()
+                                || isDestroyed()
+                                || !dialog.isShowing()) {
+                            return;
+                        }
 
-                            if (isFinishing()
-                                    || isDestroyed()
-                                    || !dialog.isShowing()) {
-                                return;
-                            }
+                        resultadosLayout.removeAllViews();
 
-                            resultadosLayout.removeAllViews();
+                        TextView error =
+                                new TextView(MainActivity.this);
 
-                            TextView error =
-                                    new TextView(MainActivity.this);
+                        error.setText(
+                                "No se pudo realizar la búsqueda. Intentá nuevamente."
+                        );
 
-                            error.setText(
-                                    "No se pudo realizar la búsqueda. Intentá nuevamente."
-                            );
+                        error.setTextColor(
+                                getColor(R.color.primary)
+                        );
 
-                            error.setTextColor(
-                                    getColor(R.color.primary)
-                            );
+                        error.setPadding(16, 16, 16, 16);
 
-                            error.setPadding(16, 16, 16, 16);
-
-                            resultadosLayout.addView(error);
-                        });
+                        resultadosLayout.addView(error);
                     }
                 }
         );
