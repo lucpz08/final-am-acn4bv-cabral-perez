@@ -121,6 +121,43 @@
                 android:textSize="@dimen/caption_text_size" />
 
             <LinearLayout
+                android:id="@+id/estadoPublicacionesLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:padding="@dimen/spacing_md"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:id="@+id/progresoPublicaciones"
+                    android:layout_width="@dimen/touch_target_size"
+                    android:layout_height="@dimen/touch_target_size"
+                    android:indeterminateTint="@color/primary" />
+
+                <TextView
+                    android:id="@+id/estadoPublicacionesTexto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:gravity="center"
+                    android:text="@string/cargando_publicaciones"
+                    android:textColor="@color/text_muted"
+                    android:textSize="@dimen/body_text_size" />
+
+                <Button
+                    android:id="@+id/reintentarPublicacionesButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="@string/reintentar_publicaciones"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:backgroundTint="@color/primary"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/publicacionesLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

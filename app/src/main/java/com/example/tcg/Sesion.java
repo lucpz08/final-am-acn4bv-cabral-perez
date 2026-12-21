@@ -30,6 +30,7 @@ public final class Sesion {
      *               (por ejemplo, sin conexión), en ese caso se usan valores por defecto.
      */
     public static void iniciar(FirebaseUser usuario, Usuario perfil) {
+        ChatRepositorio.reiniciar();
         uid = usuario.getUid();
         email = usuario.getEmail();
         nombre = perfil != null && perfil.getNombre() != null && !perfil.getNombre().isEmpty()
@@ -51,6 +52,7 @@ public final class Sesion {
 
     public static void cerrar() {
         FirebaseAuth.getInstance().signOut();
+        ChatRepositorio.reiniciar();
         uid = null;
         email = null;
         nombre = null;

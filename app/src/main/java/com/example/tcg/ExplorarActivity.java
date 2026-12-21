@@ -39,6 +39,7 @@ public class ExplorarActivity extends AppCompatActivity {
     /** Se llena con lo que llega de Firestore; los filtros trabajan sobre esta lista en memoria. */
     private final List<Publicacion> publicaciones = new ArrayList<>();
     private boolean cargando = false;
+    private boolean errorCarga = false;
 
     private String textoBusqueda = "";
     /** null = "Todas". */
@@ -49,6 +50,10 @@ public class ExplorarActivity extends AppCompatActivity {
 
     private LinearLayout publicacionesLayout;
     private View sinPublicacionesLayout;
+    private View estadoPublicacionesLayout;
+    private View progresoPublicaciones;
+    private TextView estadoPublicacionesTexto;
+    private View reintentarPublicacionesButton;
     private TextView filtrarButton;
     private TextView[] chips;
 
@@ -67,6 +72,11 @@ public class ExplorarActivity extends AppCompatActivity {
 
         publicacionesLayout = findViewById(R.id.publicacionesLayout);
         sinPublicacionesLayout = findViewById(R.id.sinPublicacionesLayout);
+        estadoPublicacionesLayout = findViewById(R.id.estadoPublicacionesLayout);
+        progresoPublicaciones = findViewById(R.id.progresoPublicaciones);
+        estadoPublicacionesTexto = findViewById(R.id.estadoPublicacionesTexto);
+        reintentarPublicacionesButton = findViewById(R.id.reintentarPublicacionesButton);
+        reintentarPublicacionesButton.setOnClickListener(v -> cargarPublicaciones());
         filtrarButton = findViewById(R.id.filtrarButton);
         filtrarButton.setOnClickListener(v -> mostrarDialogoFiltros());
 
@@ -93,7 +103,11 @@ public class ExplorarActivity extends AppCompatActivity {
 
     /** Trae las publicaciones de la colección "publicaciones" de Firestore. */
     private void cargarPublicaciones() {
+        if (cargando) {
+            return;
+        }
         cargando = true;
+        errorCarga = false;
         mostrarPublicaciones();
 
         PublicacionRepositorio.obtenerPublicaciones(new ResultadoCallback<List<Publicacion>>() {
@@ -103,6 +117,7 @@ public class ExplorarActivity extends AppCompatActivity {
                     return;
                 }
                 cargando = false;
+                errorCarga = false;
                 publicaciones.clear();
                 publicaciones.addAll(resultado);
                 mostrarPublicaciones();
@@ -115,6 +130,7 @@ public class ExplorarActivity extends AppCompatActivity {
                     return;
                 }
                 cargando = false;
+                errorCarga = true;
                 mostrarPublicaciones();
                 Toast.makeText(ExplorarActivity.this, R.string.error_cargar_publicaciones,
                         Toast.LENGTH_LONG).show();
@@ -243,8 +259,15 @@ public class ExplorarActivity extends AppCompatActivity {
         for (Publicacion p : filtradas) {
             publicacionesLayout.addView(crearItem(p));
         }
-        // Mientras se cargan no se muestra "No hay publicaciones"
-        sinPublicacionesLayout.setVisibility(!cargando && filtradas.isEmpty() ? View.VISIBLE : View.GONE);
+        // Distinguir una carga en curso, un error y una búsqueda realmente vacía.
+        estadoPublicacionesLayout.setVisibility(cargando || errorCarga ? View.VISIBLE : View.GONE);
+        progresoPublicaciones.setVisibility(cargando ? View.VISIBLE : View.GONE);
+        estadoPublicacionesTexto.setText(cargando
+                ? R.string.cargando_publicaciones : R.string.error_cargar_publicaciones);
+        reintentarPublicacionesButton.setVisibility(errorCarga ? View.VISIBLE : View.GONE);
+        reintentarPublicacionesButton.setEnabled(!cargando);
+        sinPublicacionesLayout.setVisibility(!cargando && !errorCarga && filtradas.isEmpty()
+                ? View.VISIBLE : View.GONE);
     }
 
     private View crearItem(Publicacion p) {
@@ -253,7 +276,12 @@ public class ExplorarActivity extends AppCompatActivity {
         item.findViewById(R.id.intentFranja).setBackgroundColor(getColor(p.intencion.colorRes));
 
         ImageView imagen = item.findViewById(R.id.publicacionImagen);
-        Glide.with(this).load(p.imageUrl).into(imagen);
+        Glide.with(this)
+                .load(p.imageUrl)
+                .placeholder(R.drawable.ic_card_placeholder)
+                .error(R.drawable.ic_card_placeholder)
+                .fallback(R.drawable.ic_card_placeholder)
+                .into(imagen);
 
         ((TextView) item.findViewById(R.id.publicacionNombre)).setText(p.nombreCarta);
         ((TextView) item.findViewById(R.id.publicacionMeta))

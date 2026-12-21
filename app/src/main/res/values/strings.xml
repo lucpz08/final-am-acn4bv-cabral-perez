@@ -60,6 +60,8 @@
     <string name="sin_publicaciones">No hay publicaciones</string>
     <string name="sin_publicaciones_detalle">Probá cambiar los filtros o volvé más tarde.</string>
     <string name="error_cargar_publicaciones">No se pudieron cargar las publicaciones. Revisá tu conexión</string>
+    <string name="cargando_publicaciones">Cargando publicaciones…</string>
+    <string name="reintentar_publicaciones">Reintentar</string>
     <string name="filtrar_y_ordenar">Filtrar y ordenar</string>
     <string name="ordenar_por">Ordenar por</string>
     <string name="orden_recientes">Recientes</string>
@@ -126,6 +128,12 @@
     <string name="chats_sales">Ventas</string>
     <string name="chats_empty">No hay conversaciones</string>
     <string name="chats_new">Nueva conversación</string>
+    <string name="chat_nombre_contacto">Nombre del contacto</string>
+    <string name="chat_categoria">Categoría</string>
+    <string name="chat_crear">Crear</string>
+    <string name="chat_sin_mensajes">Todavía no hay mensajes</string>
+    <string name="chat_creado">Conversación creada</string>
+    <string name="chat_local_aviso">Los mensajes de este chat son locales de demostración.</string>
     <string name="categoria_intercambio">Intercambio</string>
     <string name="categoria_claim">Claim</string>
     <string name="categoria_venta">Venta</string>
