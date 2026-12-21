@@ -276,7 +276,12 @@ public class ExplorarActivity extends AppCompatActivity {
         item.findViewById(R.id.intentFranja).setBackgroundColor(getColor(p.intencion.colorRes));
 
         ImageView imagen = item.findViewById(R.id.publicacionImagen);
-        Glide.with(this).load(p.imageUrl).into(imagen);
+        Glide.with(this)
+                .load(p.imageUrl)
+                .placeholder(R.drawable.ic_card_placeholder)
+                .error(R.drawable.ic_card_placeholder)
+                .fallback(R.drawable.ic_card_placeholder)
+                .into(imagen);
 
         ((TextView) item.findViewById(R.id.publicacionNombre)).setText(p.nombreCarta);
         ((TextView) item.findViewById(R.id.publicacionMeta))

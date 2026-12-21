@@ -35,6 +35,7 @@ public class ChatsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chats);
+        InsetsPantalla.aplicar(this, findViewById(R.id.main), false);
 
         // Referencias a los elementos de la interfaz
         conversationsContainer = findViewById(R.id.conversationsContainer);

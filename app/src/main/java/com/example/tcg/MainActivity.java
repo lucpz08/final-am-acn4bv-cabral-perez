@@ -340,6 +340,9 @@ public class MainActivity extends AppCompatActivity {
 
         Glide.with(this)
                 .load(card.imageUrl)
+                .placeholder(R.drawable.ic_card_placeholder)
+                .error(R.drawable.ic_card_placeholder)
+                .fallback(R.drawable.ic_card_placeholder)
                 .into(imagen);
 
         // Nombre de la carta
@@ -487,7 +490,11 @@ public class MainActivity extends AppCompatActivity {
 
         Glide.with(this)
                 .load(card.imageUrl)
+                .placeholder(R.drawable.ic_card_placeholder)
+                .error(R.drawable.ic_card_placeholder)
+                .fallback(R.drawable.ic_card_placeholder)
                 .into(imageView);
+        imageView.setContentDescription(card.name);
 
         imageView.setOnClickListener(v ->
                 Toast.makeText(

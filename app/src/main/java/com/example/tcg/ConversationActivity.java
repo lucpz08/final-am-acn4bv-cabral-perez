@@ -31,6 +31,7 @@ public class ConversationActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_conversation);
+        InsetsPantalla.aplicar(this, findViewById(R.id.main), true);
 
         TextView conversationName = findViewById(R.id.conversationName);
         TextView conversationCategory = findViewById(R.id.conversationCategory);
