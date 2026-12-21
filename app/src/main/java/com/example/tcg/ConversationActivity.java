@@ -1,6 +1,5 @@
 package com.example.tcg;
 
-import android.graphics.Typeface;
 import android.widget.ImageButton;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -24,6 +23,7 @@ public class ConversationActivity extends AppCompatActivity {
     private LinearLayout messagesContainer;
     private ScrollView messagesScrollView;
     private EditText messageEditText;
+    private Conversacion conversacion;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,9 +42,12 @@ public class ConversationActivity extends AppCompatActivity {
 
         // Recuperar la conversación que llega en el paquete desde ChatsActivity
         Bundle paquete = getIntent().getExtras();
-        Conversacion conversacion = paquete != null
+        Conversacion recibida = paquete != null
                 ? BundleCompat.getSerializable(paquete, EXTRA_CONVERSACION, Conversacion.class)
                 : null;
+
+        // Resolver por ID: el Bundle identifica el chat, el repositorio conserva su estado.
+        conversacion = recibida != null ? ChatRepositorio.buscar(recibida.getId()) : null;
 
         if (conversacion == null) {
             // No debería pasar: sin conversación no hay nada que mostrar
@@ -56,8 +59,7 @@ public class ConversationActivity extends AppCompatActivity {
         conversationName.setText(conversacion.getNombre());
         conversationCategory.setText(conversacion.getCategoria().nombreRes);
 
-        // Mensajes de ejemplo
-        cargarMensajesEjemplo(conversacion);
+        mostrarHistorial();
 
         // Volver a la lista de chats
         backButton.setOnClickListener(v -> finish());
@@ -66,13 +68,11 @@ public class ConversationActivity extends AppCompatActivity {
         sendMessageButton.setOnClickListener(v -> enviarMensaje());
     }
 
-    private void cargarMensajesEjemplo(Conversacion conversacion) {
-
-        agregarMensaje(getString(R.string.mensaje_ejemplo_saludo), false);
-        agregarMensaje(getString(R.string.mensaje_ejemplo_respuesta), true);
-
-        // El último mensaje es el mismo que se ve en la lista de chats
-        agregarMensaje(conversacion.getMensaje(), false);
+    private void mostrarHistorial() {
+        messagesContainer.removeAllViews();
+        for (MensajeChat mensaje : ChatRepositorio.obtenerMensajes(conversacion.getId())) {
+            agregarMensaje(mensaje.getTexto(), mensaje.esPropio());
+        }
     }
 
     private void agregarMensaje(String texto, boolean propio) {
@@ -142,6 +142,11 @@ public class ConversationActivity extends AppCompatActivity {
             return;
         }
 
+        if (!ChatRepositorio.agregarMensaje(conversacion.getId(), texto)) {
+            Toast.makeText(this, R.string.error_abrir_conversacion, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         agregarMensaje(texto, true);
 
         // Limpiar el campo

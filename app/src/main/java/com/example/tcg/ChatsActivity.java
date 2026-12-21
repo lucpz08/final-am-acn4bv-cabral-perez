@@ -2,9 +2,7 @@ package com.example.tcg;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -14,8 +12,6 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class ChatsActivity extends AppCompatActivity {
 
@@ -25,8 +21,6 @@ public class ChatsActivity extends AppCompatActivity {
     private Button filterTradesButton;
     private Button filterClaimsButton;
     private Button filterSalesButton;
-
-    private final List<Conversacion> conversaciones = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,7 +36,9 @@ public class ChatsActivity extends AppCompatActivity {
         filterSalesButton = findViewById(R.id.filterSalesButton);
 
         // Inicialización
-        cargarConversaciones();
+        ChatRepositorio.inicializar(
+                getString(R.string.mensaje_ejemplo_saludo),
+                getString(R.string.mensaje_ejemplo_respuesta));
         configurarFiltros();
 
         // Navegación centralizada
@@ -53,55 +49,6 @@ public class ChatsActivity extends AppCompatActivity {
 
         // Mostrar todas las conversaciones inicialmente (null = sin filtro)
         mostrarConversaciones(null);
-    }
-
-    private void cargarConversaciones() {
-
-        // Datos de ejemplo: representan lo que llegaría del servidor de mensajería
-        conversaciones.add(new Conversacion(
-                "Martina Gómez",
-                "¿Te sirve la Charizard por mi Umbreon?",
-                Conversacion.Categoria.INTERCAMBIO,
-                "15:42",
-                2,
-                R.color.avatar_naranja
-        ));
-
-        conversaciones.add(new Conversacion(
-                "Juanpi_TCG",
-                "Dale, te la guardo hasta el sábado",
-                Conversacion.Categoria.CLAIM,
-                "14:10",
-                1,
-                R.color.avatar_azul
-        ));
-
-        conversaciones.add(new Conversacion(
-                "Sofía Rivas",
-                "Perfecto, te paso el alias para transferir",
-                Conversacion.Categoria.VENTA,
-                "Ayer",
-                0,
-                R.color.avatar_rosa
-        ));
-
-        conversaciones.add(new Conversacion(
-                "Nico Ferreyra",
-                "¿Nos vemos en el local de Palermo?",
-                Conversacion.Categoria.INTERCAMBIO,
-                "Ayer",
-                0,
-                R.color.avatar_marron
-        ));
-
-        conversaciones.add(new Conversacion(
-                "Lucía Paz",
-                "Buenísimo, ya la marqué como reclamada",
-                Conversacion.Categoria.CLAIM,
-                "Lun",
-                0,
-                R.color.avatar_violeta
-        ));
     }
 
     private void configurarFiltros() {
@@ -127,7 +74,7 @@ public class ChatsActivity extends AppCompatActivity {
 
         int cantidadMostrada = 0;
 
-        for (Conversacion conversacion : conversaciones) {
+        for (Conversacion conversacion : ChatRepositorio.obtenerConversaciones()) {
 
             // Mostrar solamente la categoría seleccionada
             if (filtro != null && conversacion.getCategoria() != filtro) {
