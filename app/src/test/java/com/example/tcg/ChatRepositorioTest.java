@@ -24,7 +24,7 @@ public class ChatRepositorioTest {
         Conversacion chat = ChatRepositorio.obtenerConversaciones().get(0);
         assertEquals(3, ChatRepositorio.obtenerMensajes(chat.getId()).size());
 
-        assertTrue(ChatRepositorio.agregarMensaje(chat.getId(), "Mensaje nuevo"));
+        assertTrue(ChatRepositorio.agregarMensaje(chat.getId(), "Mensaje nuevo", "18:30"));
         ChatRepositorio.inicializar("Hola", "Todo bien");
 
         assertEquals(5, ChatRepositorio.obtenerConversaciones().size());
@@ -37,19 +37,34 @@ public class ChatRepositorioTest {
     public void mensajesNoSeMezclanEntreConversaciones() {
         Conversacion primero = ChatRepositorio.obtenerConversaciones().get(0);
         Conversacion segundo = ChatRepositorio.obtenerConversaciones().get(1);
-        assertTrue(ChatRepositorio.agregarMensaje(primero.getId(), "Mensaje nuevo"));
+        assertTrue(ChatRepositorio.agregarMensaje(primero.getId(), "Mensaje nuevo", "18:30"));
         assertEquals(3, ChatRepositorio.obtenerMensajes(segundo.getId()).size());
-        assertFalse(ChatRepositorio.agregarMensaje(primero.getId(), "  "));
+        assertFalse(ChatRepositorio.agregarMensaje(primero.getId(), "  ", "18:30"));
+    }
+
+    @Test
+    public void leerYEnviarActualizaVistaPreviaYOrden() {
+        Conversacion chat = ChatRepositorio.obtenerConversaciones().get(1);
+        assertEquals(1, chat.getMensajesSinLeer());
+        ChatRepositorio.marcarComoLeida(chat.getId());
+        assertEquals(0, chat.getMensajesSinLeer());
+
+        assertTrue(ChatRepositorio.agregarMensaje(chat.getId(), "Nuevo mensaje", "18:30"));
+        Conversacion actualizado = ChatRepositorio.obtenerConversaciones().get(0);
+        assertEquals(chat.getId(), actualizado.getId());
+        assertEquals("Nuevo mensaje", actualizado.getMensaje());
+        assertEquals("18:30", actualizado.getHora());
+        assertEquals(0, actualizado.getMensajesSinLeer());
     }
 
     @Test
     public void cerrarSesionLimpiaLosMensajesLocales() {
         String id = ChatRepositorio.obtenerConversaciones().get(0).getId();
-        ChatRepositorio.agregarMensaje(id, "Mensaje privado de prueba");
+        ChatRepositorio.agregarMensaje(id, "Mensaje privado de prueba", "18:30");
         ChatRepositorio.reiniciar();
 
         assertTrue(ChatRepositorio.obtenerConversaciones().isEmpty());
         assertTrue(ChatRepositorio.obtenerMensajes(id).isEmpty());
-        assertFalse(ChatRepositorio.agregarMensaje(id, "Otro mensaje"));
+        assertFalse(ChatRepositorio.agregarMensaje(id, "Otro mensaje", "18:30"));
     }
 }

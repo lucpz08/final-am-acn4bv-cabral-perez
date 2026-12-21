@@ -35,10 +35,10 @@ public class Conversacion implements Serializable {
 
     private final String id = UUID.randomUUID().toString();
     private final String nombre;
-    private final String mensaje;
+    private String mensaje;
     private final Categoria categoria;
-    private final String hora;
-    private final int mensajesSinLeer;
+    private String hora;
+    private int mensajesSinLeer;
     @ColorRes
     private final int colorAvatarRes;
 
@@ -75,6 +75,16 @@ public class Conversacion implements Serializable {
 
     public int getMensajesSinLeer() {
         return mensajesSinLeer;
+    }
+
+    void marcarComoLeida() {
+        mensajesSinLeer = 0;
+    }
+
+    void actualizarUltimoMensaje(String texto, String hora) {
+        this.mensaje = texto;
+        this.hora = hora;
+        marcarComoLeida();
     }
 
     @ColorRes

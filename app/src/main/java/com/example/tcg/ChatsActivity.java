@@ -21,6 +21,8 @@ public class ChatsActivity extends AppCompatActivity {
     private Button filterTradesButton;
     private Button filterClaimsButton;
     private Button filterSalesButton;
+    private static final String STATE_FILTRO = "filtro_chats";
+    private Conversacion.Categoria filtroActivo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,8 +49,28 @@ public class ChatsActivity extends AppCompatActivity {
         // Botón para nueva conversación
         configurarNuevaConversacion();
 
-        // Mostrar todas las conversaciones inicialmente (null = sin filtro)
-        mostrarConversaciones(null);
+        // Conservar el filtro si Android recrea la Activity.
+        if (savedInstanceState != null) {
+            String filtro = savedInstanceState.getString(STATE_FILTRO);
+            if (filtro != null) {
+                filtroActivo = Conversacion.Categoria.valueOf(filtro);
+            }
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Al volver de un chat, reflejar el último mensaje, horario y no leídos.
+        mostrarConversaciones(filtroActivo);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (filtroActivo != null) {
+            outState.putString(STATE_FILTRO, filtroActivo.name());
+        }
     }
 
     private void configurarFiltros() {
@@ -69,6 +91,7 @@ public class ChatsActivity extends AppCompatActivity {
     /** @param filtro categoría a mostrar; null muestra todas. */
     private void mostrarConversaciones(Conversacion.Categoria filtro) {
 
+        filtroActivo = filtro;
         // Limpiar la lista anterior
         conversationsContainer.removeAllViews();
 

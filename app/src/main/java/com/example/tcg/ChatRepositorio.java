@@ -52,13 +52,27 @@ public final class ChatRepositorio {
         return mensajes == null ? Collections.emptyList() : new ArrayList<>(mensajes);
     }
 
-    public static boolean agregarMensaje(String id, String texto) {
+    public static boolean agregarMensaje(String id, String texto, String hora) {
+        Conversacion conversacion = buscar(id);
         List<MensajeChat> mensajes = historiales.get(id);
-        if (mensajes == null || texto == null || texto.trim().isEmpty()) {
+        if (conversacion == null || mensajes == null || texto == null || texto.trim().isEmpty()) {
             return false;
         }
-        mensajes.add(new MensajeChat(texto.trim(), true));
+        String limpio = texto.trim();
+        mensajes.add(new MensajeChat(limpio, true));
+        conversacion.actualizarUltimoMensaje(limpio, hora);
+
+        // La conversación más activa aparece primero en el listado.
+        conversaciones.remove(conversacion);
+        conversaciones.add(0, conversacion);
         return true;
+    }
+
+    public static void marcarComoLeida(String id) {
+        Conversacion conversacion = buscar(id);
+        if (conversacion != null) {
+            conversacion.marcarComoLeida();
+        }
     }
 
     public static void reiniciar() {

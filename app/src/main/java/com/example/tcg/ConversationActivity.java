@@ -15,6 +15,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.os.BundleCompat;
 
+import java.util.Date;
+
 public class ConversationActivity extends AppCompatActivity {
 
     /** Clave del paquete que envía ChatsActivity con la conversación a mostrar. */
@@ -59,6 +61,7 @@ public class ConversationActivity extends AppCompatActivity {
         conversationName.setText(conversacion.getNombre());
         conversationCategory.setText(conversacion.getCategoria().nombreRes);
 
+        ChatRepositorio.marcarComoLeida(conversacion.getId());
         mostrarHistorial();
 
         // Volver a la lista de chats
@@ -142,7 +145,8 @@ public class ConversationActivity extends AppCompatActivity {
             return;
         }
 
-        if (!ChatRepositorio.agregarMensaje(conversacion.getId(), texto)) {
+        String hora = android.text.format.DateFormat.getTimeFormat(this).format(new Date());
+        if (!ChatRepositorio.agregarMensaje(conversacion.getId(), texto, hora)) {
             Toast.makeText(this, R.string.error_abrir_conversacion, Toast.LENGTH_SHORT).show();
             finish();
             return;
