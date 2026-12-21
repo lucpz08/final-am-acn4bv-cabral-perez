@@ -75,6 +75,21 @@ public final class ChatRepositorio {
         }
     }
 
+    public static Conversacion crearConversacion(String nombre, Conversacion.Categoria categoria,
+                                                 String vistaPrevia) {
+        String limpio = nombre == null ? "" : nombre.trim().replaceAll("\\s+", " ");
+        if (!inicializado || limpio.isEmpty() || categoria == null) {
+            return null;
+        }
+
+        // Una nueva conversación local empieza sin historial.
+        Conversacion nueva = new Conversacion(limpio, vistaPrevia, categoria, "", 0,
+                R.color.avatar_violeta);
+        conversaciones.add(0, nueva);
+        historiales.put(nueva.getId(), new ArrayList<>());
+        return nueva;
+    }
+
     public static void reiniciar() {
         conversaciones.clear();
         historiales.clear();

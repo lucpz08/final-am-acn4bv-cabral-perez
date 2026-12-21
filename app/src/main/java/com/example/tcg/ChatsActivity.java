@@ -5,12 +5,19 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class ChatsActivity extends AppCompatActivity {
@@ -151,17 +158,16 @@ public class ChatsActivity extends AppCompatActivity {
         categoria.setText(conversacion.getCategoria().etiquetaRes);
 
         // Iniciales del avatar
-        String[] partes = conversacion.getNombre().split(" ");
-
-        String iniciales = partes[0].substring(0, 1);
-
+        String nombreCompleto = conversacion.getNombre().trim();
+        String[] partes = nombreCompleto.split("\\s+");
+        String iniciales = partes[0].isEmpty() ? "" : primeraLetra(partes[0]);
         if (partes.length > 1) {
-            iniciales += partes[1].substring(0, 1);
-        } else if (partes[0].length() > 1) {
-            iniciales += partes[0].substring(1, 2);
+            iniciales += primeraLetra(partes[1]);
+        } else if (partes[0].codePointCount(0, partes[0].length()) > 1) {
+            int inicio = partes[0].offsetByCodePoints(0, 1);
+            iniciales += primeraLetra(partes[0].substring(inicio));
         }
-
-        avatar.setText(iniciales.toUpperCase());
+        avatar.setText(iniciales.toUpperCase(java.util.Locale.getDefault()));
 
         // Cada conversación trae su color de avatar (definido en colors.xml)
         int colorAvatar = getColor(conversacion.getColorAvatarRes());
@@ -189,20 +195,7 @@ public class ChatsActivity extends AppCompatActivity {
         }
 
         // Abrir conversación
-        fila.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    ChatsActivity.this,
-                    ConversationActivity.class
-            );
-
-            // Se envía la conversación completa en un paquete (Bundle)
-            Bundle paquete = new Bundle();
-            paquete.putSerializable(ConversationActivity.EXTRA_CONVERSACION, conversacion);
-            intent.putExtras(paquete);
-
-            startActivity(intent);
-        });
+        fila.setOnClickListener(v -> abrirConversacion(conversacion));
 
         conversationsContainer.addView(fila);
 
@@ -267,15 +260,68 @@ public class ChatsActivity extends AppCompatActivity {
     }
 
 
-    private void configurarNuevaConversacion() {
-
-        findViewById(R.id.newChatButton).setOnClickListener(v ->
-                Toast.makeText(
-                        this,
-                        R.string.chats_new,
-                        Toast.LENGTH_SHORT
-                ).show()
-        );
+    private String primeraLetra(String texto) {
+        return texto.substring(0, texto.offsetByCodePoints(0, 1));
     }
 
+    private void abrirConversacion(Conversacion conversacion) {
+        Intent intent = new Intent(this, ConversationActivity.class);
+        // Conservamos el envío del objeto Serializable dentro de un Bundle.
+        Bundle paquete = new Bundle();
+        paquete.putSerializable(ConversationActivity.EXTRA_CONVERSACION, conversacion);
+        intent.putExtras(paquete);
+        startActivity(intent);
+    }
+
+    private void configurarNuevaConversacion() {
+        findViewById(R.id.newChatButton).setOnClickListener(v -> mostrarDialogoNuevaConversacion());
+    }
+
+    private void mostrarDialogoNuevaConversacion() {
+        View contenido = getLayoutInflater().inflate(R.layout.dialog_nueva_conversacion, null);
+        EditText nombreEditText = contenido.findViewById(R.id.nuevoChatNombre);
+        Spinner categoriasSpinner = contenido.findViewById(R.id.nuevoChatCategoria);
+
+        Conversacion.Categoria[] categorias = Conversacion.Categoria.values();
+        List<String> etiquetas = new ArrayList<>();
+        for (Conversacion.Categoria categoria : categorias) {
+            etiquetas.add(getString(categoria.etiquetaRes));
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, etiquetas);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        categoriasSpinner.setAdapter(adapter);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.chats_new)
+                .setView(contenido)
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.chat_crear, null)
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String nombre = nombreEditText.getText().toString().trim();
+                    if (nombre.isEmpty()) {
+                        nombreEditText.setError(getString(R.string.error_nombre_vacio));
+                        return;
+                    }
+                    Conversacion nueva = ChatRepositorio.crearConversacion(nombre,
+                            categorias[categoriasSpinner.getSelectedItemPosition()],
+                            getString(R.string.chat_sin_mensajes));
+                    if (nueva == null) {
+                        Toast.makeText(this, R.string.error_abrir_conversacion, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    dialog.dismiss();
+                    Toast.makeText(this, R.string.chat_creado, Toast.LENGTH_SHORT).show();
+
+                    // Restablecer el filtro para que el nuevo chat siempre sea visible al regresar.
+                    mostrarConversaciones(null);
+                    abrirConversacion(nueva);
+                }));
+
+        dialog.show();
+    }
 }

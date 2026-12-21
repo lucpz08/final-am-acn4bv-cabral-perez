@@ -58,6 +58,22 @@ public class ChatRepositorioTest {
     }
 
     @Test
+    public void nuevaConversacionEmpiezaVaciaYSinMensajesDeEjemplo() {
+        Conversacion nueva = ChatRepositorio.crearConversacion("  Ana   Pérez  ",
+                Conversacion.Categoria.VENTA, "Sin mensajes");
+
+        assertNotNull(nueva);
+        assertEquals("Ana Pérez", nueva.getNombre());
+        assertEquals(6, ChatRepositorio.obtenerConversaciones().size());
+        assertEquals(nueva.getId(), ChatRepositorio.obtenerConversaciones().get(0).getId());
+        assertTrue(ChatRepositorio.obtenerMensajes(nueva.getId()).isEmpty());
+        assertEquals("Sin mensajes", nueva.getMensaje());
+        assertTrue(ChatRepositorio.agregarMensaje(nueva.getId(), "Hola", "18:30"));
+        assertEquals(1, ChatRepositorio.obtenerMensajes(nueva.getId()).size());
+        assertNull(ChatRepositorio.crearConversacion("  ", Conversacion.Categoria.VENTA, "Sin mensajes"));
+    }
+
+    @Test
     public void cerrarSesionLimpiaLosMensajesLocales() {
         String id = ChatRepositorio.obtenerConversaciones().get(0).getId();
         ChatRepositorio.agregarMensaje(id, "Mensaje privado de prueba", "18:30");

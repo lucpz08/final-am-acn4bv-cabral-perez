@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/spacing_lg">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/nuevoChatNombre"
+        android:text="@string/chat_nombre_contacto" />
+
+    <EditText
+        android:id="@+id/nuevoChatNombre"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textPersonName|textCapWords"
+        android:maxLength="60"
+        android:singleLine="true" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_md"
+        android:labelFor="@id/nuevoChatCategoria"
+        android:text="@string/chat_categoria" />
+
+    <Spinner
+        android:id="@+id/nuevoChatCategoria"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/touch_target_size" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:text="@string/chat_local_aviso"
+        android:textSize="@dimen/subtitle_text_size" />
+
+</LinearLayout>
